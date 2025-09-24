@@ -1,0 +1,2 @@
+$a1= 'C:\users\Axel\desktop\servicios.txt'
+Get-Process ; Where-Object WorkingSet -GT 100MB ; Select-Object -Property ProcessName,  Id, CPU, SI > $a1
