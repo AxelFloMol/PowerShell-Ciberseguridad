@@ -1,5 +1,5 @@
 # PowerShell-Ciberseguridad
-¿Que hace el script Ev7?
+🧠¿Que hace el script Ev7?
 🕵️‍♂️ 1. Get-ForensicEvents: Análisis de eventos del visor de eventos
 ¿Qué hace?
 Extrae eventos específicos del registro de eventos de Windows (Security, System o Application).
@@ -84,3 +84,28 @@ Se obtienen eventos de seguridad de los últimos 3 días.
 Se correlacionan procesos con conexiones de red.
 
 Se investiga la reputación de las IPs remotas
+
+🧠 ¿Qué hace el script Ev6?
+Este script en PowerShell tiene como objetivo identificar procesos que están consumiendo más de 100 MB de memoria RAM y guardar esa información en un archivo de texto.
+
+🧩 Desglose línea por línea
+powershell
+$a1 = 'C:\users\Axel\desktop\servicios.txt'
+Define una variable $a1 con la ruta donde se guardará el resultado.
+
+powershell
+Get-Process
+Obtiene todos los procesos que se están ejecutando en el sistema.
+
+powershell
+; Where-Object WorkingSet -GT 100MB
+Filtra los procesos cuya propiedad WorkingSet (uso de memoria en bytes) sea mayor a 100 MB.
+
+⚠️ Nota técnica: Esta línea tiene un error de sintaxis. El punto y coma (;) no conecta correctamente los comandos en PowerShell. Debería usarse un pipe (|) para encadenar comandos.
+
+powershell
+> $a1
+Redirige la salida al archivo definido en $a1, guardando los datos en servicios.txt.
+
+📁 Resultado
+El archivo servicios.txt
