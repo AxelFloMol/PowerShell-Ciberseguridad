@@ -1,0 +1,56 @@
+import time
+import logging
+import funciones
+
+if __name__ == "__main__":
+    funciones.configurar_logging()
+    
+    args = funciones.obtener_argumentos()
+    correo = args.correo
+    salida = args.output
+    
+    try:
+        api_key = funciones.leer_apikey()
+        respuesta = funciones.consultar_brechas(correo, api_key)
+    except Exception as e:
+        logging.error(f"Error de conexión: {e}")
+        print("Error de conexión. Revisa el archivo de registro.")
+        exit()
+
+    if respuesta.status_code == 200:
+        brechas = respuesta.json()
+        logging.info(f"{correo} comprometido en {len(brechas)} brechas.")
+        print(f"¡Atención! El correo {correo} ha sido encontrado en {len(brechas)} brechas de seguridad.")
+        
+        detalles = []
+        # Limita la consulta a las 3 brechas más recientes
+        for i, brecha in enumerate(brechas[:3]):
+            nombre = brecha["Name"]
+            try:
+                detalle_resp = funciones.consultar_detalle(nombre, api_key)
+                if detalle_resp.status_code == 200:
+                    detalles.append(detalle_resp.json())
+                else:
+                    logging.error(f"No se pudo obtener detalles de {nombre}. Código: {detalle_resp.status_code}")
+            except Exception as e:
+                logging.error(f"Error al consultar detalles de '{nombre}': {e}")
+
+            # Pausa entre solicitudes para respetar los límites de la API
+            if i < 2:
+                time.sleep(10)
+        
+        if detalles:
+            funciones.generar_csv(salida, detalles)
+            print(f"Consulta completada. Revisa el archivo {salida} para ver los detalles.")
+
+    elif respuesta.status_code == 404:
+        print(f"La cuenta {correo} no aparece en ninguna brecha conocida.")
+        logging.info(f"Consulta exitosa para {correo}. No se encontraron brechas.")
+
+    elif respuesta.status_code == 401:
+        print("Error de autenticación: revisa tu API key.")
+        logging.error("Error 401: API key inválida.")
+
+    else:
+        print(f"Error inesperado. Código de estado: {response.status_code}")
+        logging.error(f"Error inesperado. Código de estado: {response.status_code}")
